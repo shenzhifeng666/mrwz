@@ -989,9 +989,16 @@
       }
 
       poster.addEventListener('pointerdown', event => {
-        if (!event.isPrimary || event.button !== 0) return;
-        ignoreDragClick = false;
-        if (motion.matches || event.pointerType === 'mouse' || event.target.closest('button')) return;
+        if (!event.isPrimary) {
+          if (event.pointerType === 'touch') {
+            ignoreDragClick = true;
+            targetX = targetY = 0;
+          }
+          return;
+        }
+        if (event.button !== 0) return;
+        ignoreDragClick = Boolean(event.target.closest('button'));
+        if (ignoreDragClick) { drag = null; return; }
 
         drag = {
           id: event.pointerId,
@@ -1001,23 +1008,23 @@
           fromY: targetY,
           moved: false,
         };
-        poster.setPointerCapture(event.pointerId);
+        if (!motion.matches && event.pointerType !== 'mouse') poster.setPointerCapture(event.pointerId);
       });
 
       poster.addEventListener('pointermove', event => {
         if (!event.isPrimary) return;
+        const tracked = drag && drag.id === event.pointerId;
+        const dx = tracked ? event.clientX - drag.x : 0;
+        const dy = tracked ? event.clientY - drag.y : 0;
+        if (tracked && Math.hypot(dx, dy) >= 8) drag.moved = true;
+        if (motion.matches) return;
         if (event.pointerType === 'mouse') {
-          if (motion.matches || drag) return;
+          if (drag && !tracked) return;
           targetX = clamp(event.clientX / width * 2 - 1, -1, 1);
           targetY = clamp(event.clientY / height * 2 - 1, -1, 1);
           return;
         }
-        if (!drag || drag.id !== event.pointerId) return;
-
-        const dx = event.clientX - drag.x;
-        const dy = event.clientY - drag.y;
-        if (Math.hypot(dx, dy) >= 8) drag.moved = true;
-        if (!drag.moved || motion.matches) return;
+        if (!tracked || !drag.moved || ignoreDragClick) return;
 
         const distance = Math.min(width, height) * .35;
         targetX = clamp(drag.fromX + dx / distance, -1, 1);
@@ -1025,14 +1032,18 @@
       });
 
       poster.addEventListener('pointerleave', event => {
-        if (event.pointerType === 'mouse' && !drag) targetX = targetY = 0;
+        if (event.pointerType === 'mouse') {
+          if (drag && drag.id === event.pointerId) drag.moved = true;
+          targetX = targetY = 0;
+        }
       });
 
       poster.addEventListener('pointerup', event => {
         if (!drag || drag.id !== event.pointerId) return;
-        ignoreDragClick = drag.moved || Math.hypot(event.clientX - drag.x, event.clientY - drag.y) >= 8;
+        ignoreDragClick = ignoreDragClick || drag.moved ||
+          Math.hypot(event.clientX - drag.x, event.clientY - drag.y) >= 8;
         drag = null;
-        targetX = targetY = 0;
+        if (event.pointerType !== 'mouse') targetX = targetY = 0;
       });
 
       for (const eventType of ['pointercancel', 'lostpointercapture']) {
@@ -1047,10 +1058,8 @@
 
       poster.addEventListener('click', event => {
         if (event.target.closest('button')) return;
-        if (ignoreDragClick && event.detail !== 0) {
-          ignoreDragClick = false;
-          return;
-        }
+        // Keep a multi-touch sequence blocked until a fresh primary press.
+        if (ignoreDragClick && event.detail !== 0) return;
         applyCurrentPalette(true);
         if (!happyMode) {
           roastIndex = (roastIndex + 1) % roastLines.length;
