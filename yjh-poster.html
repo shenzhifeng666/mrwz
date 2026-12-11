@@ -62,7 +62,7 @@
       --echo: #9c205b;
       --accent: #ff3985;
       --accent-dark: #ed1867;
-      --flash: #fffbd9;
+      --highlight: #fffbd9;
       --frame: #30133866;
       --button: #20122b;
       --button-text: #fff381;
@@ -74,12 +74,12 @@
       --left: max(var(--inset), env(safe-area-inset-left));
       --control-inset: clamp(9px, 2vmin, 24px);
       --type-size: min(27vw, 33svh, 28rem);
-      --theme-transition: 150ms ease-out;
+      --theme-transition: 420ms cubic-bezier(.2, .65, .3, 1);
 
       position: relative;
       isolation: isolate;
       display: grid;
-      grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+      grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
       row-gap: clamp(6px, 1.8vmin, 18px);
       width: 100%;
       height: 100vh;
@@ -89,7 +89,7 @@
       overflow: hidden;
       background: var(--paper);
       color: var(--ink);
-      touch-action: none;
+      touch-action: pan-y pinch-zoom;
       user-select: none;
       transition: --paper var(--theme-transition), --shade var(--theme-transition),
                   --light var(--theme-transition), --face var(--theme-transition),
@@ -108,7 +108,7 @@
       --echo: #c4eaff;
       --accent: #44d9ff;
       --accent-dark: #536bfa;
-      --flash: #fffde9;
+      --highlight: #fffde9;
       --frame: #ebf9ff70;
       --button: #e5ff7c;
       --button-text: #13133b;
@@ -126,7 +126,7 @@
       --echo: #79143a;
       --accent: #ffea70;
       --accent-dark: #ffad40;
-      --flash: #fffbe6;
+      --highlight: #fffbe6;
       --frame: #45102b66;
       --button: #33102d;
       --button-text: #ffea70;
@@ -144,7 +144,7 @@
       --echo: #2f4684;
       --accent: #ad7bff;
       --accent-dark: #885aff;
-      --flash: #edffed;
+      --highlight: #edffed;
       --frame: #073c4b66;
       --button: #092f39;
       --button-text: #bfffde;
@@ -162,10 +162,46 @@
       --echo: #b0506a;
       --accent: #ffe39a;
       --accent-dark: #f5aa83;
-      --flash: #fff9df;
+      --highlight: #fff9df;
       --frame: #a750534d;
       --button: #642d3d;
       --button-text: #fff4d9;
+    }
+
+    .poster[data-theme="happy-lilac"] {
+      --paper: #dec9ff;
+      --shade: #b093e9;
+      --light: #f6e5ff;
+      --ink: #39234d;
+      --face: #513264;
+      --face-edge: #301641;
+      --depth: #a462b7;
+      --edge: #592843;
+      --echo: #7c4cb2;
+      --accent: #ffc5e5;
+      --accent-dark: #c68acc;
+      --highlight: #fff3fa;
+      --frame: #52326865;
+      --button: #39234d;
+      --button-text: #f6e5ff;
+    }
+
+    .poster[data-theme="happy-mint"] {
+      --paper: #bdeed5;
+      --shade: #86d5be;
+      --light: #efffd0;
+      --ink: #174139;
+      --face: #255b49;
+      --face-edge: #183d35;
+      --depth: #529d7d;
+      --edge: #315847;
+      --echo: #318568;
+      --accent: #f8dc90;
+      --accent-dark: #b2c775;
+      --highlight: #ffffe4;
+      --frame: #285b4e65;
+      --button: #174139;
+      --button-text: #efffd0;
     }
 
     .field, .artwork, .particles {
@@ -216,7 +252,7 @@
       transform: translate(-50%, -50%);
       border: 1px solid var(--frame);
       border-radius: 50%;
-      background: linear-gradient(155deg, var(--flash) -30%, var(--accent) 26% 57%, var(--accent-dark) 100%);
+      background: linear-gradient(155deg, var(--highlight) -30%, var(--accent) 26% 57%, var(--accent-dark) 100%);
       box-shadow: 0 0 0 clamp(6px, 1.1vmin, 14px) var(--paper),
                   0 0 0 clamp(7px, 1.23vmin, 15px) var(--frame);
     }
@@ -321,8 +357,11 @@
       pointer-events: none;
     }
 
-    .tilt { transform-style: preserve-3d; }
-
+    .tilt, .float, .strike, .headline { transform-style: preserve-3d; }
+    .stage { perspective: clamp(680px, 78vw, 1250px); }
+    .word--latin { translate: 0 0 clamp(15px, 3vmin, 35px); }
+    .word--han { translate: 0 0 clamp(3px, .8vmin, 9px); }
+    .poster .theme-button:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
     .float { animation: float 5.2s ease-in-out infinite; }
 
     .headline {
@@ -336,11 +375,11 @@
       text-align: center;
     }
 
-    .poster[data-theme="happy"] .headline { font-size: min(var(--type-size), 19vw); }
+    .poster[data-theme^="happy"] .headline { font-size: min(var(--type-size), 19vw); }
 
     @supports (font-size: 1cqh) {
       .headline { font-size: min(var(--type-size), 27cqw, 35cqh); }
-      .poster[data-theme="happy"] .headline { font-size: min(var(--type-size), 20cqw, 35cqh); }
+      .poster[data-theme^="happy"] .headline { font-size: min(var(--type-size), 20cqw, 35cqh); }
     }
 
     .word {
@@ -414,14 +453,6 @@
         -webkit-text-fill-color: transparent;
         -webkit-text-stroke: .006em var(--face-edge);
       }
-    }
-
-    .theme-glow {
-      position: absolute;
-      z-index: -3;
-      inset: -.32em -.48em;
-      background: radial-gradient(ellipse, var(--flash), transparent 70%);
-      opacity: 0;
     }
 
     .strike.is-hit { animation: hit .55s cubic-bezier(.2, .65, .34, 1); }
@@ -512,13 +543,6 @@
                   border-color var(--theme-transition), color var(--theme-transition);
     }
 
-    .flash-button {
-      z-index: 1;
-      justify-self: end;
-      min-height: 38px;
-      font-size: .86rem;
-    }
-
     .theme-button:disabled {
       opacity: .6;
       cursor: default;
@@ -598,21 +622,16 @@
     }
 
     @keyframes hit {
-      0%, 100% { transform: scale(1); }
-      16% { transform: translateY(1vmin) scale(.935, .9); }
-      43% { transform: translateY(-1.45vmin) scale(1.048, 1.067); }
-      71% { transform: scale(.988); }
-    }
-
-    @keyframes glow {
-      0%, 100% { opacity: 1; }
-      38% { opacity: .78; }
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      16% { transform: translate3d(0, 1vmin, -48px) scale(.976, .95); }
+      43% { transform: translate3d(0, -1.35vmin, 50px) scale(1.025, 1.045); }
+      71% { transform: translate3d(0, 0, -10px) scale(.995); }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .field, .float { animation: none; }
-      .strike.is-hit { animation: glow .24s ease-out; }
-      .theme-button { transition: none; }
+      .field, .float, .strike.is-hit { animation: none; }
+      .poster, .word::before, .word::after,
+      .word > span:first-child, .theme-button { transition: none; }
     }
   </style>
 </head>
@@ -632,14 +651,12 @@
     </div>
     <canvas class="particles" id="drift" aria-hidden="true"></canvas>
 
-    <button class="theme-button flash-button" id="flash-button" type="button">⏸ 暂停闪色</button>
-
     <div class="stage">
       <div class="tilt">
         <div class="float">
           <div class="strike">
             <h1 class="headline">
-              <span class="word word--latin" aria-hidden="true"><span></span><span class="theme-glow"></span></span>
+              <span class="word word--latin" aria-hidden="true"><span></span></span>
               <span class="word word--han" aria-hidden="true"><span></span></span>
             </h1>
           </div>
@@ -652,8 +669,8 @@
     <div class="controls">
       <p class="hint">
         <span class="crosshair" aria-hidden="true"></span>
-        <span class="hint--mouse">移动鼠标 · 点击引爆</span>
-        <span class="hint--touch">拖动视角 · 轻点引爆</span>
+        <span class="hint--mouse">鼠标跟随 · 点击换色换梗</span>
+        <span class="hint--touch">横拖视角 · 轻点换色换梗</span>
       </p>
       <div class="control-buttons">
         <button class="theme-button" id="target-button" type="button">
@@ -689,24 +706,16 @@
       const headline = strike.querySelector('.headline');
       const latin = headline.querySelector('.word--latin');
       const han = headline.querySelector('.word--han');
-      const themeGlow = latin.querySelector('.theme-glow');
       const targetButton = document.getElementById('target-button');
       const nextTarget = targetButton.querySelector('.next-target');
       const modeButton = document.getElementById('mode-button');
       const modeLabel = modeButton.querySelector('.mode-label');
-      const flashButton = document.getElementById('flash-button');
       const status = poster.querySelector('[role="status"]');
       const rear = document.getElementById('rear-artwork');
       const near = document.getElementById('near-artwork');
       const drift = document.getElementById('drift').getContext('2d');
       const impact = document.getElementById('impact').getContext('2d');
       const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-      const themes = [
-        { id: 'acid', name: '亮黄与品红' },
-        { id: 'cobalt', name: '钴蓝与荧光绿' },
-        { id: 'coral', name: '珊瑚粉与柠檬黄' },
-        { id: 'mint', name: '薄荷绿与紫罗兰' },
-      ];
       const dots = Array.from({ length: 54 }, (_, index) => ({
         x: Math.random(),
         y: Math.random(),
@@ -717,14 +726,18 @@
       const sparks = [];
       const waves = [];
       const celebrationSymbols = ['♥', '★'];
+      const palettes = {
+        normal: ['acid', 'cobalt', 'coral', 'mint'],
+        happy: ['happy', 'happy-lilac', 'happy-mint'],
+      };
+      const paletteIndex = { normal: 0, happy: 0 };
+      const roastLines = ['是傻杯', '真离谱', '又掉线', '菜得慌', '开摆了'];
+      let roastIndex = 0;
 
       let width, height, palette;
-      let themeIndex = 0;
       let targetIndex = 0;
       let happyMode = false;
-      let autoFlashEnabled = !motion.matches;
-      let flashTimer;
-      let glowAnimation;
+      let cameraVX = 0, cameraVY = 0;
       let targetX = 0;
       let targetY = 0;
       let viewX = 0;
@@ -740,40 +753,21 @@
 
       function readPalette() {
         const styles = getComputedStyle(poster);
-        palette = ['--ink', '--accent-dark', '--depth', '--flash'].map(name =>
+        palette = ['--ink', '--accent-dark', '--depth', '--highlight'].map(name =>
           styles.getPropertyValue(name).trim());
       }
 
-      function setTheme(id, flash = false) {
+      function setTheme(id) {
         poster.dataset.theme = id;
         readPalette();
         if (motion.matches) drawDrift();
-
-        glowAnimation?.cancel();
-        if (flash && (!motion.matches || autoFlashEnabled)) {
-          glowAnimation = themeGlow.animate(
-            [{ opacity: 0 }, { opacity: .55, offset: .15 }, { opacity: 0 }],
-            { duration: 170, easing: 'ease-out' },
-          );
-        }
       }
 
-      function advanceTheme(step = 1) {
-        themeIndex = (themeIndex + step) % themes.length;
-        setTheme(themes[themeIndex].id, true);
-      }
-
-      function resetFlashTimer() {
-        clearInterval(flashTimer);
-        if (autoFlashEnabled && !happyMode && !document.hidden) {
-          flashTimer = setInterval(advanceTheme, 200);
-        } else {
-          glowAnimation?.cancel();
-        }
-      }
-
-      function updateFlashButton() {
-        flashButton.textContent = autoFlashEnabled ? '⏸ 暂停闪色' : '▶ 恢复闪色';
+      function applyCurrentPalette(advance = false) {
+        const mode = happyMode ? 'happy' : 'normal';
+        const choices = palettes[mode];
+        if (advance) paletteIndex[mode] = (paletteIndex[mode] + 1) % choices.length;
+        setTheme(choices[paletteIndex[mode]]);
       }
 
       function getNextTargetIndex() {
@@ -782,7 +776,7 @@
 
       function renderTarget(announce = false) {
         const name = targetNames[targetIndex];
-        const suffix = happyMode ? '天天开心' : '是傻杯';
+        const suffix = happyMode ? '天天开心' : roastLines[roastIndex];
         nextTarget.textContent = targetNames[getNextTargetIndex()];
         for (const [word, text] of [[latin, name], [han, suffix]]) {
           if (word.dataset.text === text) continue;
@@ -809,6 +803,7 @@
           context.setTransform(scale, 0, 0, scale, 0, 0);
         }
 
+        setView();
         if (motion.matches) drawDrift();
       }
 
@@ -831,7 +826,7 @@
           const y = (travel - Math.floor(travel)) * (height + 32) - 16 + viewY * 18 * dot.depth;
           const radius = .7 + 1.95 * dot.depth;
           drift.fillStyle = palette[dot.kind];
-          drift.globalAlpha = .32 + .18 * Math.sin(elapsed * 1.25 + dot.phase);
+          drift.globalAlpha = .22 + .18 * dot.depth;
 
           if (dot.kind === 0) {
             drift.fillRect(x - radius, y - radius, radius * 2, radius * 2);
@@ -917,12 +912,17 @@
         previousTime = timestamp;
         elapsed += dt;
 
-        if (viewX !== targetX || viewY !== targetY) {
-          const easing = 1 - Math.exp(-dt * 12);
-          viewX += (targetX - viewX) * easing;
-          viewY += (targetY - viewY) * easing;
-          if (Math.abs(targetX - viewX) < .001) viewX = targetX;
-          if (Math.abs(targetY - viewY) < .001) viewY = targetY;
+        if (viewX !== targetX || viewY !== targetY || cameraVX || cameraVY) {
+          // Closed-form damped spring, independent of frame rate.
+          const k = 14, decay = Math.exp(-k * dt);
+          const dx = viewX - targetX, dy = viewY - targetY;
+          const ax = cameraVX + k * dx, ay = cameraVY + k * dy;
+          viewX = targetX + (dx + ax * dt) * decay;
+          viewY = targetY + (dy + ay * dt) * decay;
+          cameraVX = (cameraVX - k * ax * dt) * decay;
+          cameraVY = (cameraVY - k * ay * dt) * decay;
+          if (Math.abs(viewX-targetX) + Math.abs(cameraVX) < .002) { viewX = targetX; cameraVX = 0; }
+          if (Math.abs(viewY-targetY) + Math.abs(cameraVY) < .002) { viewY = targetY; cameraVY = 0; }
           setView();
         }
 
@@ -936,7 +936,7 @@
         previousTime = 0;
 
         if (motion.matches) {
-          targetX = targetY = viewX = viewY = 0;
+          cameraVX = cameraVY = targetX = targetY = viewX = viewY = 0;
           setView();
           sparks.length = waves.length = 0;
           drawDrift();
@@ -944,15 +944,17 @@
         } else if (!document.hidden) {
           frameId = requestAnimationFrame(frame);
         }
-        resetFlashTimer();
       }
 
       function hit(x, y, scale = 1, celebrate = false) {
+        if (motion.matches) return;
         strike.classList.remove('is-hit');
         void strike.offsetWidth;
         strike.classList.add('is-hit');
-        if (motion.matches || !impact) return;
 
+        cameraVX = clamp(cameraVX + (x / width * 2 - 1) * 4 * scale, -6, 6);
+        cameraVY = clamp(cameraVY + (y / height * 2 - 1) * 4 * scale, -6, 6);
+        if (!impact) return;
         const strength = clamp(Math.min(width, height) / 690, .52, 1.3) * scale;
         const count = celebrate ? 8 : Math.round(64 * scale);
         const startAngle = celebrate ? -.8 * Math.PI : 0;
@@ -989,7 +991,7 @@
       poster.addEventListener('pointerdown', event => {
         if (!event.isPrimary || event.button !== 0) return;
         ignoreDragClick = false;
-        if (event.pointerType === 'mouse' || event.target.closest('button')) return;
+        if (motion.matches || event.pointerType === 'mouse' || event.target.closest('button')) return;
 
         drag = {
           id: event.pointerId,
@@ -1030,11 +1032,16 @@
         if (!drag || drag.id !== event.pointerId) return;
         ignoreDragClick = drag.moved || Math.hypot(event.clientX - drag.x, event.clientY - drag.y) >= 8;
         drag = null;
+        targetX = targetY = 0;
       });
 
       for (const eventType of ['pointercancel', 'lostpointercapture']) {
         poster.addEventListener(eventType, event => {
-          if (drag && drag.id === event.pointerId) drag = null;
+          if (drag && drag.id === event.pointerId) {
+            drag = null;
+            ignoreDragClick = true;
+            targetX = targetY = 0;
+          }
         });
       }
 
@@ -1044,33 +1051,26 @@
           ignoreDragClick = false;
           return;
         }
+        applyCurrentPalette(true);
+        if (!happyMode) {
+          roastIndex = (roastIndex + 1) % roastLines.length;
+          renderTarget(true);
+        }
         hit(event.clientX, event.clientY);
       });
 
       targetButton.addEventListener('click', () => {
         targetIndex = getNextTargetIndex();
         renderTarget(true);
-        if (!happyMode) {
-          resetFlashTimer();
-          advanceTheme();
-        }
         hitHeadline(.55);
       });
 
       modeButton.addEventListener('click', () => {
         happyMode = !happyMode;
         modeLabel.textContent = happyMode ? '继续骂' : '别骂了';
-        flashButton.disabled = happyMode;
         renderTarget(true);
-        setTheme(happyMode ? 'happy' : themes[themeIndex].id);
-        resetFlashTimer();
-        if (happyMode) hitHeadline(.55, true);
-      });
-
-      flashButton.addEventListener('click', () => {
-        autoFlashEnabled = !autoFlashEnabled;
-        updateFlashButton();
-        resetFlashTimer();
+        applyCurrentPalette();
+        hitHeadline(happyMode ? .55 : .40, happyMode);
       });
 
       nextTarget.before('换成 ');
@@ -1080,13 +1080,8 @@
       window.addEventListener('resize', resize);
       document.addEventListener('visibilitychange', refreshMotion);
       motion.addEventListener('change', () => {
-        if (motion.matches) {
-          autoFlashEnabled = false;
-          updateFlashButton();
-        }
         refreshMotion();
       });
-      updateFlashButton();
       refreshMotion();
     })();
   </script>
