@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title></title>
+  <style>
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: #ffdf35;
+    }
+
+    body {
+      font-family: system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    }
+
+    @property --paper {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: #ffdf35;
+    }
+
+    @property --shade {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: #ffaa11;
+    }
+
+    @property --light {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: #fff381;
+    }
+
+    @property --face {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: #352043;
+    }
+
+    @property --face-edge {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: #1e102c;
+    }
+
+    .poster {
+      --paper: #ffdf35;
+      --shade: #ffaa11;
+      --light: #fff381;
+      --ink: #20122b;
+      --face: #352043;
+      --face-edge: #1e102c;
+      --depth: #712bd8;
+      --edge: #220d35;
+      --echo: #9c205b;
+      --accent: #ff3985;
+      --accent-dark: #ed1867;
+      --highlight: #fffbd9;
+      --frame: #30133866;
+      --button: #20122b;
+      --button-text: #fff381;
+
+      --inset: clamp(14px, 2.65vmin, 32px);
+      --top: max(var(--inset), env(safe-area-inset-top));
+      --right: max(var(--inset), env(safe-area-inset-right));
+      --bottom: max(var(--inset), env(safe-area-inset-bottom));
+      --left: max(var(--inset), env(safe-area-inset-left));
+      --control-inset: clamp(9px, 2vmin, 24px);
+      --type-size: min(27vw, 33svh, 28rem);
+      --theme-transition: 150ms ease-out;
+
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+      row-gap: clamp(6px, 1.8vmin, 18px);
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      padding: calc(var(--top) + var(--control-inset)) calc(var(--right) + var(--control-inset))
+               calc(var(--bottom) + var(--control-inset)) calc(var(--left) + var(--control-inset));
+      overflow: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      touch-action: pan-y pinch-zoom;
+      user-select: none;
+      transition: --paper var(--theme-transition), --shade var(--theme-transition),
+                  --light var(--theme-transition), --face var(--theme-transition),
+                  --face-edge var(--theme-transition), color var(--theme-transition);
+    }
+
+    .poster[data-theme="happy"] {
+      --paper: #ffd5c7;
+      --shade: #ffc894;
+      --light: #fff4bd;
+      --ink: #612b3a;
+      --face: #8a354c;
+      --face-edge: #692e43;
+      --depth: #ce6b73;
+      --edge: #712f47;
+      --echo: #b0506a;
+      --accent: #ffe39a;
+      --accent-dark: #f5aa83;
+      --highlight: #fff9df;
+      --frame: #a750534d;
+      --button: #642d3d;
+      --button-text: #fff4d9;
+    }
+
+    .field, .artwork, .particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .field {
+      background-image:
+        radial-gradient(ellipse at 57% 35%, var(--light), transparent 57%),
+        linear-gradient(134deg, var(--paper) 23%, var(--shade) 94%);
+      background-size: 151% 167%;
+      animation: flow 18s ease-in-out infinite alternate;
+    }
+
+    .field::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+      background-image: radial-gradient(circle, var(--ink) .65px, transparent .95px);
+      background-size: 5px 5px;
+      opacity: .25;
+      mask-image: linear-gradient(132deg, #000 0%, transparent 37%, transparent 61%, #000 100%);
+    }
+
+    .artwork, .tilt { will-change: transform; }
+
+    .ruling {
+      position: absolute;
+      inset: -30%;
+      background-image:
+        linear-gradient(var(--frame) 1px, transparent 1px),
+        linear-gradient(90deg, var(--frame) 1px, transparent 1px);
+      background-size: clamp(24px, 4.6vmin, 68px) clamp(24px, 4.6vmin, 68px);
+      transform: rotate(-17deg);
+      mask-image: radial-gradient(ellipse at 50% 50%, transparent 20%, #000 69%);
+      opacity: .54;
+    }
+
+    .disc {
+      position: absolute;
+      top: 46%;
+      left: 54%;
+      width: min(68vw, 76svh);
+      aspect-ratio: 1;
+      overflow: hidden;
+      transform: translate(-50%, -50%);
+      border: 1px solid var(--frame);
+      border-radius: 50%;
+      background: linear-gradient(155deg, var(--highlight) -30%, var(--accent) 26% 57%, var(--accent-dark) 100%);
+      box-shadow: 0 0 0 clamp(6px, 1.1vmin, 14px) var(--paper),
+                  0 0 0 clamp(7px, 1.23vmin, 15px) var(--frame);
+    }
+
+    .disc::before, .disc::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+    }
+
+    .disc::before {
+      background: repeating-linear-gradient(167deg, var(--ink) 0 1px, transparent 1px 6px);
+      mask-image: linear-gradient(144deg, transparent 47%, #000 86%);
+      opacity: .28;
+    }
+
+    .disc::after {
+      background: radial-gradient(var(--ink) .8px, transparent 1px) 0 0 / 6px 6px;
+      mask-image: radial-gradient(ellipse at 14% 16%, #000, transparent 56%);
+      opacity: .35;
+    }
+
+    .orbit {
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      width: min(82vw, 125svh);
+      aspect-ratio: 2.05;
+      transform: translate(-50%, -50%) rotate(-25deg);
+      border: 1px solid var(--frame);
+      border-radius: 50%;
+      box-shadow: 0 clamp(6px, 1.1vmin, 12px) 0 -1px var(--frame);
+    }
+
+    .orbit::before {
+      position: absolute;
+      inset: -8% -3%;
+      border: 1px dashed var(--frame);
+      border-radius: inherit;
+      content: "";
+    }
+
+    .orbit::after {
+      position: absolute;
+      top: 30%;
+      left: 1%;
+      width: clamp(7px, 1.4vmin, 14px);
+      aspect-ratio: 1;
+      border: 1px solid var(--ink);
+      border-radius: 50%;
+      background: var(--accent);
+      content: "";
+    }
+
+    .flare {
+      position: absolute;
+      width: clamp(22px, 6.2vmin, 78px);
+      aspect-ratio: 1;
+      background: var(--ink);
+      clip-path: polygon(50% 0, 57% 38%, 75% 25%, 62% 43%, 100% 50%,
+        62% 57%, 75% 75%, 57% 62%, 50% 100%, 43% 62%, 25% 75%, 38% 57%,
+        0 50%, 38% 43%, 25% 25%, 43% 38%);
+    }
+
+    .flare--left { top: 28%; left: 17%; transform: rotate(-13deg); }
+
+    .flare--right {
+      top: 21%;
+      right: 15%;
+      width: clamp(20px, 5.4vmin, 62px);
+      transform: rotate(12deg);
+      background: var(--accent-dark);
+    }
+
+    .flare--bottom {
+      right: 17%;
+      bottom: 20%;
+      width: clamp(18px, 3.6vmin, 45px);
+      background: var(--ink);
+    }
+
+    .slashes {
+      position: absolute;
+      bottom: 21%;
+      left: -2%;
+      width: clamp(84px, 17vw, 300px);
+      height: clamp(17px, 3vmin, 36px);
+      transform: rotate(-25deg);
+      background: repeating-linear-gradient(125deg, var(--depth) 0 8px, transparent 8px 14px);
+      mask-image: linear-gradient(90deg, transparent, #000 27% 77%, transparent);
+      opacity: .84;
+    }
+
+    .particles { width: 100%; height: 100%; }
+
+    .stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      container-type: size;
+      perspective: clamp(650px, 92vw, 1700px);
+      pointer-events: none;
+    }
+
+    .tilt, .float, .strike, .headline { transform-style: preserve-3d; }
+    .stage { perspective: clamp(680px, 78vw, 1250px); }
+    .word--latin { translate: 0 0 clamp(15px, 3vmin, 35px); }
+    .word--han { translate: 0 0 clamp(3px, .8vmin, 9px); }
+    .poster .theme-button:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+    .float { animation: float 5.2s ease-in-out infinite; }
+
+    .headline {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0;
+      transform: rotate(-8deg) skewX(-5deg);
+      font-size: var(--type-size);
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .poster[data-theme="happy"] .headline { font-size: min(var(--type-size), 19vw); }
+
+    @supports (font-size: 1cqh) {
+      .headline { font-size: min(var(--type-size), 27cqw, 35cqh); }
+      .poster[data-theme="happy"] .headline { font-size: min(var(--type-size), 20cqw, 35cqh); }
+    }
+
+    .word {
+      position: relative;
+      isolation: isolate;
+      display: flow-root;
+      white-space: nowrap;
+    }
+
+    .word--latin {
+      margin: 0 .22em .045em 0;
+      transform: scaleX(1.17);
+      font-family: "Arial Black", system-ui, Arial, sans-serif;
+      font-size: 1.23em;
+      line-height: .76;
+      letter-spacing: -.07em;
+    }
+
+    .word--han {
+      margin-inline-start: .08em;
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif;
+      line-height: .95;
+      letter-spacing: -.055em;
+    }
+
+    .word::before, .word::after {
+      position: absolute;
+      inset: 0;
+      content: attr(data-text);
+    }
+
+    .word::before {
+      z-index: -2;
+      transform: translate(-.052em, -.054em);
+      color: transparent;
+      -webkit-text-stroke: .013em var(--echo);
+      transition: -webkit-text-stroke-color var(--theme-transition);
+    }
+
+    .word::after {
+      z-index: -1;
+      color: var(--edge);
+      -webkit-text-stroke: .021em var(--edge);
+      transition: color var(--theme-transition), text-shadow var(--theme-transition),
+                  -webkit-text-stroke-color var(--theme-transition);
+      text-shadow:
+        .006em .010em 0 var(--depth), .012em .017em 0 var(--depth),
+        .018em .024em 0 var(--depth), .024em .031em 0 var(--depth),
+        .030em .038em 0 var(--depth), .036em .045em 0 var(--depth),
+        .042em .052em 0 var(--depth), .048em .059em 0 var(--depth),
+        .054em .066em 0 var(--depth), .060em .073em 0 var(--depth),
+        .066em .080em 0 var(--depth), .072em .087em 0 var(--depth),
+        .078em .094em 0 var(--edge), .084em .101em 0 var(--edge),
+        .092em .116em .008em var(--edge), .098em .131em .12em var(--frame);
+    }
+
+    .word > span:first-child {
+      display: block;
+      color: var(--ink);
+      transition: color var(--theme-transition);
+    }
+
+    @supports (background-clip: text) or (-webkit-background-clip: text) {
+      .word > span:first-child {
+        /* Keep the gradient under descenders that extend beyond the line box. */
+        padding: .18em .08em;
+        margin: -.18em -.08em;
+        background: linear-gradient(157deg, var(--face) 23%, var(--face-edge) 83%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        -webkit-text-stroke: .006em var(--face-edge);
+      }
+    }
+
+    .strike.is-hit { animation: hit .55s cubic-bezier(.2, .65, .34, 1); }
+
+    .frame {
+      position: absolute;
+      inset: var(--top) var(--right) var(--bottom) var(--left);
+      border: 1px solid var(--frame);
+      pointer-events: none;
+      background:
+        linear-gradient(var(--ink), var(--ink)) left top / 20px 2px,
+        linear-gradient(var(--ink), var(--ink)) left top / 2px 20px,
+        linear-gradient(var(--ink), var(--ink)) right top / 20px 2px,
+        linear-gradient(var(--ink), var(--ink)) right top / 2px 20px,
+        linear-gradient(var(--ink), var(--ink)) left bottom / 20px 2px,
+        linear-gradient(var(--ink), var(--ink)) left bottom / 2px 20px,
+        linear-gradient(var(--ink), var(--ink)) right bottom / 20px 2px,
+        linear-gradient(var(--ink), var(--ink)) right bottom / 2px 20px;
+      background-repeat: no-repeat;
+    }
+
+    .frame::before {
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      width: 49px;
+      height: 7px;
+      transform: translateX(-50%);
+      background: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 8px);
+      content: "";
+    }
+
+    .controls {
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .control-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .hint {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      font-size: clamp(.72rem, 1.75vmin, .94rem);
+      font-weight: 750;
+      letter-spacing: .065em;
+    }
+
+    .hint--touch { display: none; }
+
+    .crosshair {
+      width: 18px;
+      aspect-ratio: 1;
+      background:
+        linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat,
+        linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+        radial-gradient(circle, transparent 4px, currentColor 4.5px 5.5px, transparent 6px);
+    }
+
+    .theme-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .65em;
+      min-height: 46px;
+      padding: .62em 1.1em .62em .82em;
+      border: 1px solid var(--button);
+      border-radius: 99px;
+      background: var(--button);
+      color: var(--button-text);
+      box-shadow: 4px 4px 0 var(--accent-dark);
+      font: 800 clamp(.89rem, 1.9vmin, 1.06rem) / 1.1 system-ui, sans-serif;
+      letter-spacing: .07em;
+      white-space: nowrap;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: transform .2s ease, box-shadow .2s ease, background-color var(--theme-transition),
+                  border-color var(--theme-transition), color var(--theme-transition);
+    }
+
+    .theme-button:disabled {
+      opacity: .6;
+      cursor: default;
+    }
+
+    .theme-button:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 5px;
+    }
+
+    @media (hover: hover) {
+      .theme-button:not(:disabled):hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 6px 6px 0 var(--accent-dark);
+      }
+    }
+
+    .theme-button:not(:disabled):active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 var(--accent-dark);
+    }
+
+    .theme-icon {
+      display: grid;
+      place-items: center;
+      width: 1.48em;
+      aspect-ratio: 1;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      font-size: 1.17em;
+      letter-spacing: 0;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      .hint--mouse { display: none; }
+      .hint--touch { display: inline; }
+    }
+
+    @media (max-aspect-ratio: 4/5) {
+      .poster { --type-size: min(27.3vw, 28svh, 25rem); }
+      .disc { top: 44%; width: min(83vw, 62svh); }
+      .orbit { top: 44%; width: 96vw; aspect-ratio: 1.78; }
+      .flare--left { left: 12%; }
+      .flare--right { top: 27%; right: 13%; }
+      .flare--bottom { right: 15%; bottom: 26%; }
+      .slashes { bottom: 26%; }
+    }
+
+    @media (max-width: 620px), (max-aspect-ratio: 4/5) {
+      .controls { flex-direction: column-reverse; gap: 10px; }
+      .control-buttons { flex-direction: column; gap: 8px; }
+    }
+
+    @media (max-height: 420px) {
+      .poster { --control-inset: 7px; }
+      .controls, .control-buttons { gap: 6px; }
+      .theme-button { min-height: clamp(28px, 10svh, 38px); padding-block: .42em; }
+    }
+
+    @keyframes flow {
+      from { background-position: 8% 64%; }
+      to { background-position: 94% 22%; }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(.7vmin) scale(.993); }
+      50% { transform: translateY(-1vmin) scale(1.01); }
+    }
+
+    @keyframes hit {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      16% { transform: translate3d(0, 1vmin, -48px) scale(.976, .95); }
+      43% { transform: translate3d(0, -1.35vmin, 50px) scale(1.025, 1.045); }
+      71% { transform: translate3d(0, 0, -10px) scale(.995); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .field, .float, .strike.is-hit { animation: none; }
+      .poster, .word::before, .word::after,
+      .word > span:first-child, .theme-button { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="poster" data-theme="acid">
+    <div class="field" aria-hidden="true"></div>
+    <div class="artwork" id="rear-artwork" aria-hidden="true">
+      <div class="ruling"></div>
+      <div class="disc"></div>
+      <div class="orbit"></div>
+    </div>
+    <div class="artwork" id="near-artwork" aria-hidden="true">
+      <i class="flare flare--left"></i>
+      <i class="flare flare--right"></i>
+      <i class="flare flare--bottom"></i>
+      <i class="slashes"></i>
+    </div>
+    <canvas class="particles" id="drift" aria-hidden="true"></canvas>
+
+    <div class="stage">
+      <div class="tilt">
+        <div class="float">
+          <div class="strike">
+            <h1 class="headline">
+              <span class="word word--latin" aria-hidden="true"><span></span></span>
+              <span class="word word--han" aria-hidden="true"><span></span></span>
+            </h1>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <canvas class="particles" id="impact" aria-hidden="true"></canvas>
+    <div class="frame" aria-hidden="true"></div>
+    <div class="controls">
+      <p class="hint">
+        <span class="crosshair" aria-hidden="true"></span>
+        <span class="hint--mouse">移动鼠标 · 点击引爆</span>
+        <span class="hint--touch">横拖视角 · 轻点引爆</span>
+      </p>
+      <div class="control-buttons">
+        <button class="theme-button" id="target-button" type="button">
+          <span class="theme-icon" aria-hidden="true">⇄</span>
+          <span><span class="next-target"></span></span>
+        </button>
+        <button class="theme-button" id="mode-button" type="button">
+          <span class="theme-icon" aria-hidden="true">✦</span>
+          <span class="mode-label">别骂了</span>
+        </button>
+      </div>
+    </div>
+    <span class="sr-only" role="status"></span>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // 目标名单配置。以后加一个人，只改这里，在 targetNames 数组里加一行。
+      const CONFIG = {
+        targetNames: [
+          'yjh',
+          'lsy',
+          'ztx',
+        ],
+      };
+      const { targetNames } = CONFIG;
+
+      const poster = document.querySelector('.poster');
+      const tilt = poster.querySelector('.tilt');
+      const strike = poster.querySelector('.strike');
+      const headline = strike.querySelector('.headline');
+      const latin = headline.querySelector('.word--latin');
+      const han = headline.querySelector('.word--han');
+      const targetButton = document.getElementById('target-button');
+      const nextTarget = targetButton.querySelector('.next-target');
+      const modeButton = document.getElementById('mode-button');
+      const modeLabel = modeButton.querySelector('.mode-label');
+      const status = poster.querySelector('[role="status"]');
+      const rear = document.getElementById('rear-artwork');
+      const near = document.getElementById('near-artwork');
+      const drift = document.getElementById('drift').getContext('2d');
+      const impact = document.getElementById('impact').getContext('2d');
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const dots = Array.from({ length: 54 }, (_, index) => ({
+        x: Math.random(),
+        y: Math.random(),
+        phase: Math.random() * Math.PI * 2,
+        depth: .3 + Math.random() * .7,
+        kind: index % 3,
+      }));
+      const sparks = [];
+      const waves = [];
+      const celebrationSymbols = ['♥', '★'];
+
+      let width, height, palette;
+      let targetIndex = 0;
+      let happyMode = false;
+      let cameraVX = 0, cameraVY = 0;
+      let targetX = 0;
+      let targetY = 0;
+      let viewX = 0;
+      let viewY = 0;
+      let previousTime = 0;
+      let elapsed = 0;
+      let frameId = 0;
+      let drag = null;
+      let ignoreDragClick = false;
+      let hasImpact = false;
+
+      const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+      function readPalette() {
+        const styles = getComputedStyle(poster);
+        palette = ['--ink', '--accent-dark', '--depth', '--highlight'].map(name =>
+          styles.getPropertyValue(name).trim());
+      }
+
+      function setTheme(id) {
+        poster.dataset.theme = id;
+        readPalette();
+        if (motion.matches) drawDrift();
+      }
+
+      function getNextTargetIndex() {
+        return (targetIndex + 1) % targetNames.length;
+      }
+
+      function renderTarget(announce = false) {
+        const name = targetNames[targetIndex];
+        const suffix = happyMode ? '天天开心' : '是傻杯';
+        nextTarget.textContent = targetNames[getNextTargetIndex()];
+        for (const [word, text] of [[latin, name], [han, suffix]]) {
+          if (word.dataset.text === text) continue;
+          word.dataset.text = text;
+          word.firstElementChild.textContent = text;
+        }
+        const title = `${name}${suffix}`;
+        headline.setAttribute('aria-label', title);
+        document.title = title;
+        if (announce) status.textContent = `已切换为${title}`;
+      }
+
+      function resize() {
+        const bounds = poster.getBoundingClientRect();
+        width = bounds.width;
+        height = bounds.height;
+        // Keep large, high-density screens from allocating oversized canvases.
+        const scale = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4200000 / (width * height)));
+
+        for (const context of [drift, impact]) {
+          if (!context) continue;
+          context.canvas.width = Math.max(1, Math.round(width * scale));
+          context.canvas.height = Math.max(1, Math.round(height * scale));
+          context.setTransform(scale, 0, 0, scale, 0, 0);
+        }
+
+        setView();
+        if (motion.matches) drawDrift();
+      }
+
+      function setView() {
+        const shift = Math.min(width, height) * .021;
+        tilt.style.transform = `translate3d(${viewX * shift}px, ${viewY * shift}px, 0)
+          rotateX(${-viewY * 12}deg) rotateY(${viewX * 13}deg)`;
+        rear.style.transform = `translate3d(${-viewX * 21}px, ${-viewY * 16}px, 0)`;
+        near.style.transform = `translate3d(${viewX * 25}px, ${viewY * 20}px, 0)`;
+      }
+
+      function drawDrift() {
+        if (!drift) return;
+        drift.clearRect(0, 0, width, height);
+
+        for (const dot of dots) {
+          const x = dot.x * width + Math.sin(elapsed * .65 + dot.phase) * (8 + 13 * dot.depth)
+            + viewX * 24 * dot.depth;
+          const travel = dot.y - elapsed * (.012 + .018 * dot.depth);
+          const y = (travel - Math.floor(travel)) * (height + 32) - 16 + viewY * 18 * dot.depth;
+          const radius = .7 + 1.95 * dot.depth;
+          drift.fillStyle = palette[dot.kind];
+          drift.globalAlpha = .22 + .18 * dot.depth;
+
+          if (dot.kind === 0) {
+            drift.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+          } else {
+            drift.beginPath();
+            drift.arc(x, y, radius, 0, Math.PI * 2);
+            drift.fill();
+          }
+        }
+        drift.globalAlpha = 1;
+      }
+
+      function drawImpact(dt) {
+        if (!impact || (!hasImpact && !waves.length && !sparks.length)) return;
+        impact.clearRect(0, 0, width, height);
+        hasImpact = Boolean(waves.length || sparks.length);
+
+        for (let i = waves.length - 1; i >= 0; i--) {
+          const wave = waves[i];
+          wave.age += dt;
+          const progress = wave.age / .55;
+          if (progress >= 1) {
+            waves.splice(i, 1);
+            continue;
+          }
+
+          const radius = wave.radius * (1 - (1 - progress) ** 2);
+          impact.strokeStyle = wave.color;
+          impact.globalAlpha = (1 - progress) ** 2 * .85;
+          impact.lineWidth = 1 + (1 - progress) * 3;
+          impact.beginPath();
+          impact.arc(wave.x, wave.y, radius + 2, 0, Math.PI * 2);
+          impact.stroke();
+          impact.lineWidth = 1;
+          impact.beginPath();
+          impact.arc(wave.x, wave.y, radius * .72 + 1, 0, Math.PI * 2);
+          impact.stroke();
+        }
+
+        const friction = Math.exp(-1.75 * dt);
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const spark = sparks[i];
+          spark.age += dt;
+          const progress = spark.age / spark.life;
+          if (progress >= 1) {
+            sparks.splice(i, 1);
+            continue;
+          }
+
+          spark.vx *= friction;
+          spark.vy = spark.vy * friction + (spark.symbol ? 0 : 440 * dt);
+          spark.x += spark.vx * dt;
+          spark.y += spark.vy * dt;
+          spark.angle += spark.spin * dt;
+          impact.globalAlpha = 1 - progress ** 1.7;
+          impact.fillStyle = spark.color;
+
+          if (spark.symbol) {
+            impact.font = `800 ${spark.size}px system-ui`;
+            impact.textAlign = 'center';
+            impact.textBaseline = 'middle';
+            impact.fillText(spark.symbol, spark.x, spark.y);
+          } else if (spark.ribbon) {
+            impact.save();
+            impact.translate(spark.x, spark.y);
+            impact.rotate(spark.angle);
+            impact.fillRect(-spark.size, -spark.size / 3, spark.size * 2, spark.size * .66);
+            impact.restore();
+          } else {
+            impact.strokeStyle = spark.color;
+            impact.lineWidth = spark.size * .64;
+            impact.beginPath();
+            impact.moveTo(spark.x, spark.y);
+            impact.lineTo(spark.x - spark.vx * .034, spark.y - spark.vy * .034);
+            impact.stroke();
+          }
+        }
+        impact.globalAlpha = 1;
+      }
+
+      function frame(timestamp) {
+        const dt = previousTime ? Math.min((timestamp - previousTime) / 1000, .035) : 1 / 60;
+        previousTime = timestamp;
+        elapsed += dt;
+
+        if (viewX !== targetX || viewY !== targetY || cameraVX || cameraVY) {
+          // Closed-form damped spring, independent of frame rate.
+          const k = 14, decay = Math.exp(-k * dt);
+          const dx = viewX - targetX, dy = viewY - targetY;
+          const ax = cameraVX + k * dx, ay = cameraVY + k * dy;
+          viewX = targetX + (dx + ax * dt) * decay;
+          viewY = targetY + (dy + ay * dt) * decay;
+          cameraVX = (cameraVX - k * ax * dt) * decay;
+          cameraVY = (cameraVY - k * ay * dt) * decay;
+          if (Math.abs(viewX-targetX) + Math.abs(cameraVX) < .002) { viewX = targetX; cameraVX = 0; }
+          if (Math.abs(viewY-targetY) + Math.abs(cameraVY) < .002) { viewY = targetY; cameraVY = 0; }
+          setView();
+        }
+
+        drawDrift();
+        drawImpact(dt);
+        frameId = requestAnimationFrame(frame);
+      }
+
+      function refreshMotion() {
+        cancelAnimationFrame(frameId);
+        previousTime = 0;
+
+        if (motion.matches) {
+          cameraVX = cameraVY = targetX = targetY = viewX = viewY = 0;
+          setView();
+          sparks.length = waves.length = 0;
+          drawDrift();
+          drawImpact(0);
+        } else if (!document.hidden) {
+          frameId = requestAnimationFrame(frame);
+        }
+      }
+
+      function hit(x, y, scale = 1, celebrate = false) {
+        if (motion.matches) return;
+        strike.classList.remove('is-hit');
+        void strike.offsetWidth;
+        strike.classList.add('is-hit');
+
+        cameraVX = clamp(cameraVX + (x / width * 2 - 1) * 4 * scale, -6, 6);
+        cameraVY = clamp(cameraVY + (y / height * 2 - 1) * 4 * scale, -6, 6);
+        if (!impact) return;
+        const strength = clamp(Math.min(width, height) / 690, .52, 1.3) * scale;
+        const count = celebrate ? 8 : Math.round(64 * scale);
+        const startAngle = celebrate ? -.8 * Math.PI : 0;
+        const spread = (celebrate ? .6 : 2) * Math.PI;
+        const speedRange = celebrate ? 100 : 585;
+        waves.push({ x, y, age: 0, radius: 255 * strength, color: palette[3] });
+
+        for (let i = 0; i < count; i++) {
+          const angle = startAngle + (i / count + Math.random() * .025) * spread;
+          const velocity = (132 + Math.random() * speedRange) * strength;
+          sparks.push({
+            x, y,
+            vx: Math.cos(angle) * velocity,
+            vy: Math.sin(angle) * velocity,
+            angle,
+            spin: (Math.random() - .5) * 18,
+            size: celebrate ? 15 + Math.random() * 7 : (1.8 + Math.random() * 5) * strength,
+            color: palette[i % palette.length],
+            symbol: celebrate ? celebrationSymbols[i % celebrationSymbols.length] : '',
+            ribbon: i % 3 !== 0,
+            age: 0,
+            life: (celebrate ? .6 : .4) + Math.random() * .57,
+          });
+        }
+        if (sparks.length > 384) sparks.splice(0, sparks.length - 384);
+        if (waves.length > 6) waves.shift();
+      }
+
+      function hitHeadline(scale, celebrate = false) {
+        const bounds = headline.getBoundingClientRect();
+        hit(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2, scale, celebrate);
+      }
+
+      poster.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        ignoreDragClick = false;
+        if (motion.matches || event.pointerType === 'mouse' || event.target.closest('button')) return;
+
+        drag = {
+          id: event.pointerId,
+          x: event.clientX,
+          y: event.clientY,
+          fromX: targetX,
+          fromY: targetY,
+          moved: false,
+        };
+        poster.setPointerCapture(event.pointerId);
+      });
+
+      poster.addEventListener('pointermove', event => {
+        if (!event.isPrimary) return;
+        if (event.pointerType === 'mouse') {
+          if (motion.matches || drag) return;
+          targetX = clamp(event.clientX / width * 2 - 1, -1, 1);
+          targetY = clamp(event.clientY / height * 2 - 1, -1, 1);
+          return;
+        }
+        if (!drag || drag.id !== event.pointerId) return;
+
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+        if (Math.hypot(dx, dy) >= 8) drag.moved = true;
+        if (!drag.moved || motion.matches) return;
+
+        const distance = Math.min(width, height) * .35;
+        targetX = clamp(drag.fromX + dx / distance, -1, 1);
+        targetY = clamp(drag.fromY + dy / distance, -1, 1);
+      });
+
+      poster.addEventListener('pointerleave', event => {
+        if (event.pointerType === 'mouse' && !drag) targetX = targetY = 0;
+      });
+
+      poster.addEventListener('pointerup', event => {
+        if (!drag || drag.id !== event.pointerId) return;
+        ignoreDragClick = drag.moved || Math.hypot(event.clientX - drag.x, event.clientY - drag.y) >= 8;
+        drag = null;
+        targetX = targetY = 0;
+      });
+
+      for (const eventType of ['pointercancel', 'lostpointercapture']) {
+        poster.addEventListener(eventType, event => {
+          if (drag && drag.id === event.pointerId) {
+            drag = null;
+            ignoreDragClick = true;
+            targetX = targetY = 0;
+          }
+        });
+      }
+
+      poster.addEventListener('click', event => {
+        if (event.target.closest('button')) return;
+        if (ignoreDragClick && event.detail !== 0) {
+          ignoreDragClick = false;
+          return;
+        }
+        hit(event.clientX, event.clientY);
+      });
+
+      targetButton.addEventListener('click', () => {
+        targetIndex = getNextTargetIndex();
+        renderTarget(true);
+        hitHeadline(.55);
+      });
+
+      modeButton.addEventListener('click', () => {
+        happyMode = !happyMode;
+        modeLabel.textContent = happyMode ? '继续骂' : '别骂了';
+        renderTarget(true);
+        setTheme(happyMode ? 'happy' : 'acid');
+        hitHeadline(happyMode ? .55 : .40, happyMode);
+      });
+
+      nextTarget.before('换成 ');
+      renderTarget();
+      readPalette();
+      resize();
+      window.addEventListener('resize', resize);
+      document.addEventListener('visibilitychange', refreshMotion);
+      motion.addEventListener('change', () => {
+        refreshMotion();
+      });
+      refreshMotion();
+    })();
+  </script>
+</body>
+</html>
