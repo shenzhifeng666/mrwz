@@ -490,7 +490,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 12px;
       pointer-events: none;
     }
@@ -499,27 +499,6 @@
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
-    }
-
-    .hint {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin: 0;
-      font-size: clamp(.72rem, 1.75vmin, .94rem);
-      font-weight: 750;
-      letter-spacing: .065em;
-    }
-
-    .hint--touch { display: none; }
-
-    .crosshair {
-      width: 18px;
-      aspect-ratio: 1;
-      background:
-        linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat,
-        linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
-        radial-gradient(circle, transparent 4px, currentColor 4.5px 5.5px, transparent 6px);
     }
 
     .theme-button {
@@ -585,11 +564,6 @@
       white-space: nowrap;
     }
 
-    @media (hover: none), (pointer: coarse) {
-      .hint--mouse { display: none; }
-      .hint--touch { display: inline; }
-    }
-
     @media (max-aspect-ratio: 4/5) {
       .poster { --type-size: min(27.3vw, 28svh, 25rem); }
       .disc { top: 44%; width: min(83vw, 62svh); }
@@ -601,7 +575,7 @@
     }
 
     @media (max-width: 620px), (max-aspect-ratio: 4/5) {
-      .controls { flex-direction: column-reverse; gap: 10px; }
+      .controls { justify-content: center; }
       .control-buttons { flex-direction: column; gap: 8px; }
     }
 
@@ -667,11 +641,6 @@
     <canvas class="particles" id="impact" aria-hidden="true"></canvas>
     <div class="frame" aria-hidden="true"></div>
     <div class="controls">
-      <p class="hint">
-        <span class="crosshair" aria-hidden="true"></span>
-        <span class="hint--mouse">鼠标跟随 · 点击换色换梗</span>
-        <span class="hint--touch">横拖视角 · 轻点换色换梗</span>
-      </p>
       <div class="control-buttons">
         <button class="theme-button" id="target-button" type="button">
           <span class="theme-icon" aria-hidden="true">⇄</span>
